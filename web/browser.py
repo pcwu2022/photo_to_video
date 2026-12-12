@@ -34,6 +34,9 @@ def prepare(settings_json, music_seconds):
     defaults = json.loads(Path('/app/defaults.json').read_text())
     vehicle = settings.get('vehicle', defaults['vehicle'])
     photo_size = float(settings.get('photo_size', defaults['photo_size']))
+    compression = settings.get('compression', 0.5)
+    if type(compression) not in (int, float) or compression not in (0.3, 0.5, 0.8, 1.0):
+        raise ValueError('Choose a time compression of 0.3, 0.5, 0.8, or 1.0.')
     if vehicle not in BUILT_INS or not 0.08 <= photo_size <= 0.30:
         raise ValueError('Choose a listed vehicle and a photo size from 8% to 30%.')
     if not math.isfinite(music_seconds) or not 1 <= music_seconds <= 180:
@@ -47,11 +50,11 @@ def prepare(settings_json, music_seconds):
     if len(photos) < 2:
         reasons = '; '.join(f"{Path(i['path']).name}: {i['reason']}" for i in issues[:3])
         raise ValueError('At least two usable photos are needed. Use original photos with GPS and capture times. ' + reasons)
-    route = Route(photos, compression=defaults['compression'],
+    route = Route(photos, compression=compression,
                   real_seconds_per_video_second=defaults['time_scale'],
                   min_segment=defaults['min_segment'], max_segment=defaults['max_segment'],
                   max_speed_kmh=defaults['max_speed_kmh'], gap_hours=defaults['gap_hours'],
-                  timing=defaults['timing'], turn_radius_m=defaults['turn_radius_m'],
+                  timing='compressed', turn_radius_m=defaults['turn_radius_m'],
                   curve_limit_km=defaults['flight_km'],
                   subtract_sleep=bool(settings.get('sleep_adjustment', defaults['sleep_adjustment'])),
                   sleep_timezone=timezone, sleep_distance_km=defaults['sleep_distance_km'])
@@ -65,7 +68,9 @@ def prepare(settings_json, music_seconds):
         'show_photos', 'local_span_km', 'flight_km', 'max_tiles', 'long_pause',
         'short_pause', 'city_km', 'overview_seconds', 'overview_hold', 'min_speed_mps',
         'max_screen_speed_px', 'max_zoom_rate', 'photo_animation_seconds', 'show_timeline')}
+    # The demo's minimum-speed floor would override capture-gap pacing on short trips.
     options.update(size=(defaults['width'], defaults['height']), duration=defaults['duration'] or 90,
+                   min_speed_mps=0,
                    cache=Path('/tiles'), offline=False, plain=False, vehicle=vehicle,
                    icon_path=None, encoder='webcodecs', provider=defaults['map_provider'],
                    config=VehicleConfig(default=vehicle), photo_size=photo_size,

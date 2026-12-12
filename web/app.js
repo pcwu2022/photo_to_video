@@ -13,6 +13,7 @@ const defaults = {
   photo_size: 0.15,
   line_color: "#1D4ED8",
   sleep_adjustment: true,
+  compression: 0.5,
   timezone: "America/New_York",
 };
 const showError = (message) => {
@@ -82,16 +83,32 @@ function drawPhotos() {
   }
   updateSummary();
 }
+function showPhotoError(message) {
+  const error = $("photo-error");
+  error.textContent = message + " Your previous selection is unchanged.";
+  error.hidden = false;
+  $("drop-zone").setAttribute("aria-invalid", "true");
+  $("photos").value = "";
+  error.focus({ preventScroll: true });
+  error.scrollIntoView({ behavior: "instant", block: "center" });
+}
 function selectPhotos(files) {
   if (busy) return;
   const list = Array.from(files);
+  if (list.length > 60)
+    return showPhotoError(
+      `You selected ${list.length} photos. The limit is 60; please choose fewer photos.`,
+    );
+  const totalMB =
+    list.reduce((sum, file) => sum + file.size, 0) / (1024 * 1024);
+  if (totalMB > 200)
+    return showPhotoError(
+      `Your photos total ${totalMB.toFixed(1)} MB. The limit is 200 MB; please choose smaller or fewer photos.`,
+    );
   if (list.some((file) => !/\.(jpe?g|png|tiff?)$/i.test(file.name)))
-    return showError("Please choose JPEG, PNG, or TIFF photos.");
-  if (
-    list.length > 60 ||
-    list.reduce((sum, file) => sum + file.size, 0) > 200 * 1024 * 1024
-  )
-    return showError("Choose up to 60 photos, totaling no more than 200 MB.");
+    return showPhotoError("Please choose JPEG, PNG, or TIFF photos.");
+  $("photo-error").hidden = true;
+  $("drop-zone").removeAttribute("aria-invalid");
   photos = list;
   $("error").hidden = true;
   drawPhotos();
@@ -158,6 +175,7 @@ $("reset-settings").onclick = () => {
   $("photo-size").value = defaults.photo_size * 100;
   $("line-color").value = defaults.line_color;
   $("sleep").value = String(defaults.sleep_adjustment);
+  $("compression").value = String(defaults.compression);
   $("timezone").value = defaults.timezone;
   updateSummary();
 };
@@ -341,6 +359,7 @@ $("project-form").onsubmit = async (event) => {
         photo_size: Number($("photo-size").value) / 100,
         line_color: $("line-color").value,
         sleep_adjustment: $("sleep").value === "true",
+        compression: Number($("compression").value),
         timezone: $("timezone").value,
       },
       audio: {

@@ -128,6 +128,7 @@
                     tabindex="0"
                     role="button"
                     aria-label="Choose travel photos"
+                    aria-describedby="photo-error"
                     ><input
                       id="photos"
                       tabindex="-1"
@@ -141,6 +142,13 @@
                       >2–60 photos · up to 200 MB total · JPEG works best</small
                     ></label
                   >
+                  <p
+                    id="photo-error"
+                    class="notice error"
+                    role="alert"
+                    tabindex="-1"
+                    hidden
+                  ></p>
                   <div class="photo-toolbar">
                     <span id="photo-count">No photos selected</span
                     ><button type="button" id="use-demo" class="text-button">
@@ -299,6 +307,24 @@
                       </details>
                     </div>
                   </div>
+                  <label for="compression">Time compression</label>
+                  <select id="compression">
+                    <option value="0.3">0.3 — More even pacing</option>
+                    <option value="0.5" selected>
+                      0.5 — Balanced pacing (default)
+                    </option>
+                    <option value="0.8">0.8 — More time for longer gaps</option>
+                    <option value="1">1.0 — Strongest time contrast</option>
+                  </select>
+                  <details class="help">
+                    <summary>What does time compression change?</summary>
+                    <p>
+                      Lower values make short and long gaps between photos feel
+                      more alike. Higher values give longer gaps more travel
+                      time, within the animation’s timing limits. Your music
+                      still sets the total video length.
+                    </p>
+                  </details>
                   <label for="timezone">Photo time zone</label
                   ><select id="timezone"></select>
                   <details class="help">

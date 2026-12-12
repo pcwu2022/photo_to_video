@@ -1,7 +1,7 @@
 # Photo Travel Video website
 
 A static, browser-only version of the travel video maker. Visitors name their trip,
-select photos and music, adjust five simple settings, and generate a downloadable
+select photos and music, adjust a few simple settings, and generate a downloadable
 1080p MP4. The demo photos and soundtrack are included.
 
 ## Preview locally
@@ -55,15 +55,22 @@ After changing Python code or demo assets, run the build again for local preview
 ## Defaults and limits
 
 The renderer loads `examples/demo/config.json` at build time. The interface exposes
-only the default vehicle, photo size, route line color, sleep adjustment, and time
-zone; the other rendering settings follow the demo. The website uses the selected
-vehicle throughout, rather than the demo's numbered vehicle ranges.
+the default vehicle, photo size, route line color, sleep adjustment, time
+compression, and time zone; the other rendering settings follow the demo except
+for the timing adjustments below. The website uses the selected vehicle throughout,
+rather than the demo's numbered vehicle ranges.
 
+- Time compression: **0.3, 0.5 (default), 0.8, or 1.0**. Lower values even out
+  differences between short and long capture gaps. Higher values preserve more
+  contrast, within segment timing limits. The browser uses compressed route timing
+  and disables the demo’s minimum-speed floor so the selected pacing takes effect.
+  Music still sets the total video length.
 - Photo size: **8–30%**, default **15%**. This keeps the photo markers useful without
   covering most of the map.
 - Photos: **2–60**, at most **200 MB** combined; original JPEG, PNG, or TIFF files.
   The Python renderer reports unusable photos. At least two accepted photos with
-  distinct capture times are required.
+  distinct capture times are required. Oversized selections show a focused error
+  beside the picker with the selected count or size and keep the previous selection.
 - Music: **1–180 seconds**, at most **30 MB**, mono or stereo. The browser must be
   able to decode it. The demo soundtrack is used by default.
 - Title: at most **80 characters**; subtitle: at most **100**. Blank fields use
