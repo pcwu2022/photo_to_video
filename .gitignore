@@ -30,6 +30,9 @@ venv/
 env/
 ENV/
 
+# macOS
+.DS_Store
+
 # Testing and coverage
 .pytest_cache/
 .coverage
