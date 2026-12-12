@@ -2,7 +2,7 @@
 
 **Status: proposed future application, not implemented in this repository.** The current product is the local Python video CLI documented in the [README](../README.md). This document describes future scope rather than available features.
 
-A consumer desktop app that turns a folder of geotagged photos (optionally enriched with Google Timeline data) into a shareable animated travel-map video. It is the productized successor to the existing Python CLI (`photo_to_gpx/video/photos_to_video.py` and its modules), which remains the reference implementation for all route, timing, camera, and rendering behavior.
+A consumer desktop app that turns a folder of geotagged photos (optionally enriched with Google Timeline data) into a shareable animated travel-map video. It is the productized successor to the existing Python CLI (`photo_to_video/video/photos_to_video.py` and its modules), which remains the reference implementation for all route, timing, camera, and rendering behavior.
 
 ---
 

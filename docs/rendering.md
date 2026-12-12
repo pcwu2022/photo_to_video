@@ -23,7 +23,7 @@ flowchart LR
     J --> K[H.264 MP4 and JSON report]
 ```
 
-Modules: `photo_to_gpx/video/travel_route.py` handles metadata and timing; `photo_to_gpx/video/video_map.py` handles camera planning, maps and sprites; `photo_to_gpx/video/playback.py` inserts arrival holds; `photo_to_gpx/video/speed_control.py` retimes movements against ground distance and planned camera zoom; `photo_to_gpx/video/photo_markers.py` handles image caching and circular markers; `photo_to_gpx/video/vehicle_config.py` reads raw-photo icon ranges; `photo_to_gpx/video/photos_to_video.py` connects them with a small argparse entry point.
+Modules: `photo_to_video/video/travel_route.py` handles metadata and timing; `photo_to_video/video/video_map.py` handles camera planning, maps and sprites; `photo_to_video/video/playback.py` inserts arrival holds; `photo_to_video/video/speed_control.py` retimes movements against ground distance and planned camera zoom; `photo_to_video/video/photo_markers.py` handles image caching and circular markers; `photo_to_video/video/vehicle_config.py` reads raw-photo icon ranges; `photo_to_video/video/photos_to_video.py` connects them with a small argparse entry point.
 
 ## Interpolation and time compression
 
@@ -44,7 +44,7 @@ By default, subtract **seven hours once per gap** only when all three conditions
 
 Arrival pauses are separate from speed-controlled movement. Photo arrival times include earlier holds but trigger before the pause at their own location. Set both pause parameters to zero to disable arrival pauses. At 30 FPS, these continuous-time waits are quantized to available frames; short waits typically span one or two frames.
 
-Photo appearances are spaced at least **0.5 seconds** apart after speed retiming and existing arrival pauses. If the next movement is too short, the vehicle and map wait at the preceding photo just long enough to supply the missing time. Same-timestamp photos also appear sequentially, and the final overview waits for the last photo. Movement speed and geographic placement remain intact. Change `MIN_PHOTO_INTERVAL_SECONDS` in `photo_to_gpx/video/playback.py` to adjust the interval. The renderer rounds it up to whole frames, so low frame rates also respect the minimum. `--no-photos` skips these extra waits. Reports include `photo_intervals` with effective WGS84/rounded-path distance, actual movement time, original arrival gap, rendered gap, and added delay.
+Photo appearances are spaced at least **0.5 seconds** apart after speed retiming and existing arrival pauses. If the next movement is too short, the vehicle and map wait at the preceding photo just long enough to supply the missing time. Same-timestamp photos also appear sequentially, and the final overview waits for the last photo. Movement speed and geographic placement remain intact. Change `MIN_PHOTO_INTERVAL_SECONDS` in `photo_to_video/video/playback.py` to adjust the interval. The renderer rounds it up to whole frames, so low frame rates also respect the minimum. `--no-photos` skips these extra waits. Reports include `photo_intervals` with effective WGS84/rounded-path distance, actual movement time, original arrival gap, rendered gap, and added delay.
 
 Very short real intervals can occupy less than one frame at a compressed frame rate. Photo arrivals round up to the next frame, and every accepted photo persists thereafter. Increase `--duration` to resolve short movements individually. At the end, the camera takes `--overview-seconds` (default 3) to zoom out and holds all photos for `--overview-hold` (default 5). `--popup-seconds` remains available as a minimum final overview hold (default 4); it does not expire markers.
 
@@ -122,7 +122,7 @@ The generated `*.photo-index.json` lists every raw index, relative filename, sel
 
 ## Editable SVG icons
 
-Built-in artwork lives in `photo_to_gpx/assets/icons/car.svg`, `train.svg`, `bullet_train.svg`, `subway.svg`, `plane.svg`, `boat.svg`, and `bus.svg`. Edit these files to change the built-in icons. The renderer reads them directly through `vehicle_icons.py`, rasterizes each once using CairoSVG, and caches rotations during rendering. Icons face north/up and have a transparent background. Custom SVG files also work with `--icon` and the JSON `icons` mapping; PNG and other Pillow-supported formats remain supported.
+Built-in artwork lives in `photo_to_video/assets/icons/car.svg`, `train.svg`, `bullet_train.svg`, `subway.svg`, `plane.svg`, `boat.svg`, and `bus.svg`. Edit these files to change the built-in icons. The renderer reads them directly through `vehicle_icons.py`, rasterizes each once using CairoSVG, and caches rotations during rendering. Icons face north/up and have a transparent background. Custom SVG files also work with `--icon` and the JSON `icons` mapping; PNG and other Pillow-supported formats remain supported.
 
 Use `--vehicle bus` or `--vehicle bullet_train`, or select those names in JSON ranges. SVG files are the source artwork; edit them directly. On Linux, CairoSVG requires the system Cairo library (typically `libcairo2`).
 

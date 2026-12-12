@@ -25,4 +25,4 @@ Inter Display fonts (Bold and Medium)
 Copyright 2016-2023 The Inter Project Authors <rasmus@notion.se>
 Source: https://github.com/rsms/inter
 Bundled unchanged from the fonts-inter package.
-Full copyright and licensing notices: photo_to_gpx/assets/fonts/LICENSE.txt
+Full copyright and licensing notices: photo_to_video/assets/fonts/LICENSE.txt

@@ -2,11 +2,11 @@
 from datetime import datetime, timedelta, timezone
 import unittest
 
-from photo_to_gpx.video.photo_markers import photo_camera_padding
-from photo_to_gpx.video.presentation import CalendarTimeline, attribution_footer
-from photo_to_gpx.video.speed_control import SpeedProfile
-from photo_to_gpx.video.travel_route import Photo, Route
-from photo_to_gpx.video.video_map import flight_camera_track, overview_pose, project_positions, map_attribution
+from photo_to_video.video.photo_markers import photo_camera_padding
+from photo_to_video.video.presentation import CalendarTimeline, attribution_footer
+from photo_to_video.video.speed_control import SpeedProfile
+from photo_to_video.video.travel_route import Photo, Route
+from photo_to_video.video.video_map import flight_camera_track, overview_pose, project_positions, map_attribution
 
 
 class PhotoCameraChecks(unittest.TestCase):

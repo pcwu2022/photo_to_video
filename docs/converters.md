@@ -5,9 +5,9 @@ These original export tools remain available for existing scripts and external T
 Run from the repository root after installing [requirements.txt](../requirements.txt):
 
 ```bash
-python -m photo_to_gpx.converters.convert --help
-python -m photo_to_gpx.converters.gpx_to_timeline --help
-python -m photo_to_gpx.converters.photos_to_timeline --help
+python -m photo_to_video.converters.convert --help
+python -m photo_to_video.converters.gpx_to_timeline --help
+python -m photo_to_video.converters.photos_to_timeline --help
 ```
 
 - `convert` exports photo locations to GPX.

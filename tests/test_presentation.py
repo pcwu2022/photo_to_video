@@ -15,13 +15,13 @@ import wave
 import imageio_ffmpeg
 from PIL import Image, ImageChops
 
-from photo_to_gpx.video.photo_markers import PhotoMarkers
-from photo_to_gpx.video.photos_to_video import render
-from photo_to_gpx.video.playback import Playback
-from photo_to_gpx.video.presentation import TitleCard, CalendarTimeline, card_opacity, timeline_ticks
-from photo_to_gpx.video.soundtrack import audio_duration, render_clock
-from photo_to_gpx.video.travel_route import Route, demo_route
-from photo_to_gpx.video.video_map import FlightMapCanvas
+from photo_to_video.video.photo_markers import PhotoMarkers
+from photo_to_video.video.photos_to_video import render
+from photo_to_video.video.playback import Playback
+from photo_to_video.video.presentation import TitleCard, CalendarTimeline, card_opacity, timeline_ticks
+from photo_to_video.video.soundtrack import audio_duration, render_clock
+from photo_to_video.video.travel_route import Route, demo_route
+from photo_to_video.video.video_map import FlightMapCanvas
 
 
 def make_music(path, seconds):
@@ -112,7 +112,7 @@ class PresentationChecks(unittest.TestCase):
         self.assertEqual(custom.size, (12, 18))
 
     def test_final_overview_hides_vehicle_and_timeline(self):
-        with patch("photo_to_gpx.video.photos_to_video.codec_options", return_value=["-crf", "0"]):
+        with patch("photo_to_video.video.photos_to_video.codec_options", return_value=["-crf", "0"]):
             self.render_video("visible.mp4", vehicle="train", show_photos=False)
             self.render_video("hidden.mp4", vehicle="plane", show_photos=False, show_timeline=False)
 

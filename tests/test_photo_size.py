@@ -6,8 +6,8 @@ import unittest
 
 from PIL import Image
 
-from photo_to_gpx.video.photo_markers import PhotoMarkers
-from photo_to_gpx.video.travel_route import demo_route
+from photo_to_video.video.photo_markers import PhotoMarkers
+from photo_to_video.video.travel_route import demo_route
 
 
 class PhotoSizeChecks(unittest.TestCase):

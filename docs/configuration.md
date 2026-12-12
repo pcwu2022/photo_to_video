@@ -3,8 +3,8 @@
 Each project stores its settings in `projects/<name>/config.json`. Edit that file, validate it, and render with the same commands each time:
 
 ```bash
-python -m photo_to_gpx check projects/my-trip
-python -m photo_to_gpx run projects/my-trip
+python -m photo_to_video check projects/my-trip
+python -m photo_to_video run projects/my-trip
 ```
 
 This reference covers all 50 supported fields. Defaults below are used by `init`. Existing projects keep their explicit overrides; `examples/demo` keeps its shorter preview settings.

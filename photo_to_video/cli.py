@@ -54,14 +54,14 @@ def initialize(folder):
     config_path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
     print(f"Created {config_path}")
     print(f"Photos: {folder / settings['photos']}")
-    print(f"Edit config.json and vehicles.json, then run: python -m photo_to_gpx run {folder}")
+    print(f"Edit config.json and vehicles.json, then run: python -m photo_to_video run {folder}")
 
 
 def read_project(folder):
     folder = Path(folder).resolve()
     config_path = folder / "config.json"
     if not config_path.is_file():
-        raise ValueError(f"missing {config_path}; create a project with: python -m photo_to_gpx init {folder}")
+        raise ValueError(f"missing {config_path}; create a project with: python -m photo_to_video init {folder}")
     try:
         data = json.loads(config_path.read_text(encoding="utf-8"))
     except ValueError as error:

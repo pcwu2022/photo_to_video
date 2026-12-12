@@ -4,8 +4,8 @@ Turn geotagged photos into an animated travel video. A vehicle follows your rout
 on a map, photos appear at their capture locations, and you can add music, titles,
 and a date timeline. The result is an H.264 MP4 rendered locally on your computer.
 
-The Python package is named `photo_to_gpx`. Run the commands below from this
-repository's root folder, which contains `requirements.txt` and `photo_to_gpx/`.
+The Python package is named `photo_to_video`. Run the commands below from this
+repository's root folder, which contains `requirements.txt` and `photo_to_video/`.
 
 ## 1. Set up Python and dependencies
 
@@ -64,7 +64,7 @@ Confirm the environment is ready:
 
 ```bash
 python --version
-python -m photo_to_gpx --help
+python -m photo_to_video --help
 ```
 
 **Each time you open a new terminal**, return to the repository folder and activate
@@ -80,7 +80,7 @@ such as `.venv312`, to keep the old environment while switching.
 Replace `my-trip` with your trip's name:
 
 ```bash
-python -m photo_to_gpx init projects/my-trip
+python -m photo_to_video init projects/my-trip
 ```
 
 This creates the following files and folders:
@@ -226,7 +226,7 @@ If you rename or add photos, check the mapping again.
 First validate settings, photo metadata, vehicle rules, the route, and any music:
 
 ```bash
-python -m photo_to_gpx check projects/my-trip
+python -m photo_to_video check projects/my-trip
 ```
 
 For a valid photo route, this writes `output/travel.photo-index.json` without
@@ -237,7 +237,7 @@ times; it does not by itself prevent rendering.
 Then render:
 
 ```bash
-python -m photo_to_gpx run projects/my-trip
+python -m photo_to_video run projects/my-trip
 ```
 
 The app prepares map tiles, selects an available H.264 encoder, and renders frames.
@@ -263,15 +263,15 @@ cached; use `plain_map: true` to avoid geographic tile downloads altogether.
 For the existing Trainsgiving project:
 
 ```bash
-python -m photo_to_gpx check projects/trainsgiving_2026
-python -m photo_to_gpx run projects/trainsgiving_2026
+python -m photo_to_video check projects/trainsgiving_2026
+python -m photo_to_video run projects/trainsgiving_2026
 ```
 
 ## Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
-| `No module named photo_to_gpx` | Run from this repository's root folder and activate your virtual environment. |
+| `No module named photo_to_video` | Run from this repository's root folder and activate your virtual environment. |
 | Missing Python package | Activate the environment, then run `python -m pip install -r requirements.txt`. |
 | Python reports version 3.9 | Create and activate an environment with Python 3.10 or newer. On macOS, use `python3.12 -m venv` explicitly. |
 | Cairo library cannot be loaded | On macOS, run `brew install cairo`; Homebrew's library is located automatically. On Linux, install the system Cairo library. |
@@ -286,8 +286,8 @@ The included demo contains photos, music, and editable settings. It uses geograp
 map tiles with its current config, so uncached tiles require internet access:
 
 ```bash
-python -m photo_to_gpx check examples/demo
-python -m photo_to_gpx run examples/demo
+python -m photo_to_video check examples/demo
+python -m photo_to_video run examples/demo
 ```
 
 Its output is `examples/demo/output/travel.mp4`. Set `plain_map` to `true` in the
@@ -297,7 +297,7 @@ demo's config if you want to try it without map downloads.
 - [Rendering reference](docs/rendering.md): route construction, camera behavior, caching, and vehicle rules.
 - [Converter guide](docs/converters.md): the original photo, GPX, and Timeline exports.
 - [Desktop roadmap](docs/desktop-roadmap.md): proposed desktop UI work.
-- [Third-party attribution](THIRD_PARTY_LICENSE.txt): licenses and attribution; bundled font licenses are in `photo_to_gpx/assets/fonts/`.
+- [Third-party attribution](THIRD_PARTY_LICENSE.txt): licenses and attribution; bundled font licenses are in `photo_to_video/assets/fonts/`.
 
 Local projects under `projects/`, generated videos, reports, and caches are ignored
 by Git. `requirements-video.txt` remains a compatibility entry point; new setups
@@ -307,6 +307,6 @@ For development and the advanced flag-based CLI:
 
 ```bash
 python -m unittest discover -s tests -v
-python -m photo_to_gpx --help
-python -m photo_to_gpx.video.photos_to_video --help
+python -m photo_to_video --help
+python -m photo_to_video.video.photos_to_video --help
 ```

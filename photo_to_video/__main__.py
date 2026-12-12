@@ -1,4 +1,4 @@
-"""Run the travel video renderer with ``python -m photo_to_gpx``."""
+"""Run the travel video renderer with ``python -m photo_to_video``."""
 from .cli import main
 
 

@@ -10,7 +10,7 @@ from unittest.mock import patch
 from PIL import Image
 from PIL.TiffImagePlugin import IFDRational as Rational
 
-from photo_to_gpx.cli import initialize, main, read_project
+from photo_to_video.cli import initialize, main, read_project
 
 
 class ProjectChecks(unittest.TestCase):
@@ -116,7 +116,7 @@ class ProjectChecks(unittest.TestCase):
 
     def test_missing_and_malformed_configs_have_actionable_errors(self):
         self.assertEqual(self.invoke("run", str(self.folder / "missing")), 1)
-        self.assertIn("photo_to_gpx init", self.output.getvalue())
+        self.assertIn("photo_to_video init", self.output.getvalue())
         (self.folder / "config.json").write_text("{")
         self.assertEqual(self.invoke("run", str(self.folder)), 1)
         self.assertIn("config.json", self.output.getvalue())
@@ -138,7 +138,7 @@ class ProjectChecks(unittest.TestCase):
             Image.new("RGB", (16, 16), "blue").save(self.folder / "photos" / f"{index}.jpg", exif=exif)
         (self.folder / "vehicles.json").write_text(json.dumps({
             "default_icon": "car", "ranges": [{"start": 2, "end": 2, "icon": "train"}]}))
-        with patch("photo_to_gpx.video.photos_to_video.render") as render:
+        with patch("photo_to_video.video.photos_to_video.render") as render:
             self.assertEqual(self.invoke("check", str(self.folder)), 0)
             render.assert_not_called()
         manifest = json.loads((self.folder / "output/travel.photo-index.json").read_text())
@@ -150,7 +150,7 @@ class ProjectChecks(unittest.TestCase):
         self.configure(photos=None, demo=True, plain_map=True, photo_size=0.1)
         report = {"frames": 3, "render_seconds": 0.1}
         (self.folder / "output").mkdir()
-        with patch("photo_to_gpx.video.photos_to_video.render", return_value=report) as render:
+        with patch("photo_to_video.video.photos_to_video.render", return_value=report) as render:
             self.assertEqual(self.invoke(str(self.folder)), 0)
         self.assertEqual(render.call_args.args[1], self.folder / "output/travel.mp4")
         self.assertEqual(render.call_args.kwargs["photo_size"], 0.1)
@@ -158,6 +158,6 @@ class ProjectChecks(unittest.TestCase):
         self.assertGreater(saved["accepted_route_points"], 1)
 
     def test_legacy_flags_still_dispatch_to_renderer(self):
-        with patch("photo_to_gpx.video.photos_to_video.main", return_value=0) as legacy:
+        with patch("photo_to_video.video.photos_to_video.main", return_value=0) as legacy:
             self.assertEqual(self.invoke("--demo", "--plain-map"), 0)
         legacy.assert_called_once_with(["--demo", "--plain-map"])
