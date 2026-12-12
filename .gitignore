@@ -69,5 +69,6 @@ htmlcov/
 # Keep the rendered public demo linked from README
 !/examples/demo/output/travel.mp4
 
-# Rebuilt by web/build.py for local previews and GitHub Pages
-/web/assets/
+# Rebuilt by web/build.py, except the social preview supplied for the website
+/web/assets/*
+!/web/assets/preview.png

@@ -28,6 +28,8 @@ The workflow builds the static assets and publishes only `/web`. All paths are
 relative, including worker and asset paths, so project sites work under a
 repository subpath. There is no server application, account, or API key to set up.
 Generated assets in `web/assets/` are ignored by Git and rebuilt during deployment.
+`web/assets/preview.png` is tracked separately as the social-sharing image. Open
+Graph and Twitter card metadata reference its public URL in the initial HTML.
 
 ## How generation works
 
