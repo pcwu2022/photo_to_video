@@ -8,6 +8,8 @@ import io
 import math
 import os
 import re
+import sys
+from contextlib import nullcontext
 from pathlib import Path
 import urllib.request
 import urllib.parse
@@ -329,8 +331,11 @@ class FlightMapCanvas:
             def prepare(key):
                 z, x, y = key
                 fetch_tile(x, y, z, self.cache, offline, provider)
-            with ThreadPoolExecutor(max_workers=4) as pool:
-                for index, _ in enumerate(pool.map(prepare, sorted(required))):
+            # Browser Python runs in one worker without native thread support.
+            executor = nullcontext(None) if sys.platform == "emscripten" else ThreadPoolExecutor(max_workers=4)
+            with executor as pool:
+                prepared = pool.map(prepare, sorted(required)) if pool else map(prepare, sorted(required))
+                for index, _ in enumerate(prepared):
                     if (index + 1) % 100 == 0:
                         print(f"Prepared {index + 1}/{len(required)} tiles", flush=True)
         # Downsample only the map drawing layer, never the trajectory or event timing.

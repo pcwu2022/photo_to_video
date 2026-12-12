@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f5ef" />
+    <meta
+      name="description"
+      content="Turn your travel photos into a beautiful map video, right in your browser. Add your photos, choose a soundtrack, and relive the journey."
+    />
+    <title>Photo Travel Video — A little journey, brought to life</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="#" class="brand"
+        ><span class="brand-icon" aria-hidden="true">↗</span> PHOTO TRAVEL
+        VIDEO</a
+      >
+      <a class="source-link" href="https://github.com/pcwu2022/photo_to_gpx"
+        >View on GitHub <span aria-hidden="true">↗</span></a
+      >
+    </header>
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> MADE OF PLACES. MADE OF MEMORIES.</p>
+          <h1>
+            Your photos.<br />Your route.<br /><em>Your little movie.</em>
+          </h1>
+          <p class="intro">
+            The places you went, the moments you kept. Turn them into an
+            animated travel video, with a map that follows your story.
+          </p>
+          <a href="#create" class="button primary"
+            >Make a travel video <span aria-hidden="true">↗</span></a
+          >
+          <p class="privacy-note">
+            <span aria-hidden="true">◉</span> Your photos stay on your device.
+          </p>
+        </div>
+        <div class="demo-card">
+          <div class="card-meta">
+            <span><i></i> A LITTLE INSPIRATION</span
+            ><span>NEW YORK · 00:20</span>
+          </div>
+          <video
+            controls
+            playsinline
+            preload="none"
+            poster="assets/demo-preview.jpg"
+            src="assets/demo.mp4"
+            aria-label="New York demo travel video"
+          ></video>
+          <div class="demo-caption">
+            <span>One city. Eleven photos. A story to keep.</span
+            ><span aria-hidden="true">↗</span>
+          </div>
+        </div>
+      </section>
+      <div class="feature-strip">
+        <span>01 &nbsp; Pick your moments</span><span class="strip-line"></span
+        ><span>02 &nbsp; Set the mood</span><span class="strip-line"></span
+        ><span>03 &nbsp; Bring it to life</span>
+      </div>
+      <section id="create" class="create-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE NEXT JOURNEY IS YOURS</p>
+            <h2>Let’s make a memory.</h2>
+          </div>
+          <span class="local-badge">↳ &nbsp; Made right in your browser</span>
+        </div>
+        <noscript
+          ><p class="notice">
+            Enable JavaScript to load the browser’s Python runtime and create
+            your video.
+          </p></noscript
+        >
+        <p id="compatibility" class="notice" hidden></p>
+        <form id="project-form">
+          <fieldset id="editor">
+            <div class="workspace">
+              <div class="steps">
+                <section class="step">
+                  <div class="step-heading">
+                    <span class="step-number">01</span>
+                    <div>
+                      <h3>Give your journey a name</h3>
+                      <p>A title for the places you’ll remember.</p>
+                    </div>
+                  </div>
+                  <div class="two-columns">
+                    <label
+                      >Project title<input
+                        id="title"
+                        name="title"
+                        maxlength="80"
+                        placeholder="New York"
+                        autocomplete="off"
+                      /><small>Leave blank to use “New York”.</small></label
+                    ><label
+                      >Subtitle<input
+                        id="subtitle"
+                        name="subtitle"
+                        maxlength="100"
+                        placeholder="October 2026"
+                        autocomplete="off"
+                      /><small>A date, a place, or a few words.</small></label
+                    >
+                  </div>
+                </section>
+                <section class="step">
+                  <div class="step-heading">
+                    <span class="step-number">02</span>
+                    <div>
+                      <h3>Pick your moments</h3>
+                      <p>
+                        Original photos with location and capture-time metadata.
+                      </p>
+                    </div>
+                  </div>
+                  <label
+                    class="drop-zone"
+                    id="drop-zone"
+                    tabindex="0"
+                    role="button"
+                    aria-label="Choose travel photos"
+                    ><input
+                      id="photos"
+                      tabindex="-1"
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.tif,.tiff"
+                      multiple
+                    /><span class="upload-icon" aria-hidden="true">＋</span
+                    ><strong>Drop your photos here</strong
+                    ><span>or click to choose · JPEG, PNG, TIFF</span
+                    ><small
+                      >2–60 photos · up to 200 MB total · JPEG works best</small
+                    ></label
+                  >
+                  <div class="photo-toolbar">
+                    <span id="photo-count">No photos selected</span
+                    ><button type="button" id="use-demo" class="text-button">
+                      Try the 11 demo photos ↗
+                    </button>
+                  </div>
+                  <div
+                    id="photo-list"
+                    class="photo-list"
+                    aria-label="Selected photos"
+                  ></div>
+                </section>
+                <section class="step">
+                  <div class="step-heading">
+                    <span class="step-number">03</span>
+                    <div>
+                      <h3>Find your soundtrack</h3>
+                      <p>Your movie will fit the length of your music.</p>
+                    </div>
+                  </div>
+                  <label for="music-source">Background music</label>
+                  <select id="music-source">
+                    <option value="default">
+                      Use the demo soundtrack · about 20 seconds
+                    </option>
+                    <option value="upload">Choose my own music</option>
+                  </select>
+                  <label id="music-upload" class="music-upload" hidden
+                    >Choose a soundtrack<input
+                      id="music"
+                      type="file"
+                      accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac"
+                    /><small>1 second–3 minutes · up to 30 MB</small></label
+                  >
+                  <audio
+                    id="music-preview"
+                    controls
+                    preload="metadata"
+                    src="assets/default-music.mp3"
+                    aria-label="Preview background music"
+                  ></audio>
+                  <div class="pacing">
+                    <span aria-hidden="true">♫</span>
+                    <div>
+                      <strong id="pacing-value"
+                        >Choose photos to see your pacing estimate</strong
+                      >
+                      <p id="pacing-detail">
+                        The soundtrack sets the total video length.
+                      </p>
+                      <small
+                        >Average pacing, including titles and travel. Photos
+                        stay on the map; their time in view varies with the
+                        route.</small
+                      >
+                    </div>
+                  </div>
+                </section>
+                <section class="step settings-step">
+                  <div class="step-heading">
+                    <span class="step-number">04</span>
+                    <div>
+                      <h3>A few finishing touches</h3>
+                      <p>
+                        Already set up like the demo. Change only what you like.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      id="reset-settings"
+                      class="text-button"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                  <div class="two-columns">
+                    <div>
+                      <label for="vehicle">Default vehicle</label
+                      ><select id="vehicle">
+                        <option value="subway">Subway</option>
+                        <option value="car">Car</option>
+                        <option value="train">Train</option>
+                        <option value="bullet_train">Bullet train</option>
+                        <option value="plane">Plane</option>
+                        <option value="boat">Boat</option>
+                        <option value="bus">Bus</option>
+                      </select>
+                      <details class="help">
+                        <summary>Which vehicle should I choose?</summary>
+                        <p>
+                          This icon follows your whole route. Choose the way you
+                          traveled, or simply your favorite. The website uses
+                          one vehicle throughout.
+                        </p>
+                      </details>
+                    </div>
+                    <div>
+                      <label for="photo-size"
+                        >Photo size
+                        <output id="photo-size-value" for="photo-size"
+                          >15%</output
+                        ></label
+                      ><input
+                        id="photo-size"
+                        type="range"
+                        min="8"
+                        max="30"
+                        step="1"
+                        value="15"
+                      />
+                      <div class="range-labels">
+                        <span>Small · 8%</span><span>Large · 30%</span>
+                      </div>
+                      <details class="help">
+                        <summary>How does photo size work?</summary>
+                        <p>
+                          The photo diameter is this percentage of the video
+                          width at the closest zoom. Smaller photos leave more
+                          map visible; larger photos show more detail.
+                        </p>
+                      </details>
+                    </div>
+                    <div>
+                      <label for="line-color">Route line color</label
+                      ><select id="line-color">
+                        <option value="#1D4ED8">● Blue · demo</option>
+                        <option value="#E84553">● Coral</option>
+                        <option value="#147D64">● Forest</option>
+                        <option value="#9254C8">● Violet</option>
+                        <option value="#D77C14">● Amber</option>
+                        <option value="#334155">● Slate</option>
+                      </select>
+                      <div class="color-preview">
+                        <span id="color-swatch"></span
+                        ><small
+                          >The line connecting your photo locations.</small
+                        >
+                      </div>
+                    </div>
+                    <div>
+                      <label for="sleep">Sleep adjustment</label
+                      ><select id="sleep">
+                        <option value="true">
+                          On · skip long overnight waits
+                        </option>
+                        <option value="false">Off · keep elapsed time</option>
+                      </select>
+                      <details class="help">
+                        <summary>What is sleep adjustment?</summary>
+                        <p>
+                          Reduces overnight gaps between nearby stops, so
+                          sleeping time doesn’t dominate the journey.
+                          Long-distance overnight travel is kept. On is the demo
+                          default.
+                        </p>
+                      </details>
+                    </div>
+                  </div>
+                  <label for="timezone">Photo time zone</label
+                  ><select id="timezone"></select>
+                  <details class="help">
+                    <summary>Which time zone should I use?</summary>
+                    <p>
+                      Choose where your photos were taken. This is used when a
+                      photo has no time-zone offset, and for the date timeline.
+                      A single selection cannot infer every time zone on a
+                      multi-country trip.
+                    </p>
+                  </details>
+                </section>
+              </div>
+              <aside class="summary-card">
+                <div class="summary-illustration" aria-hidden="true">
+                  <span class="map-word">YOUR NEXT<br /><em>ADVENTURE</em></span
+                  ><span class="map-pin">●</span
+                  ><svg viewBox="0 0 300 150">
+                    <path d="M-20 120 Q80 150 110 80 T240 45 T330 0" />
+                  </svg>
+                </div>
+                <p class="eyebrow">YOUR MOVIE, AT A GLANCE</p>
+                <h3 id="summary-title">New York</h3>
+                <p id="summary-subtitle">October 2026</p>
+                <dl>
+                  <div>
+                    <dt>Moments</dt>
+                    <dd id="summary-photos">Waiting for photos</dd>
+                  </div>
+                  <div>
+                    <dt>Soundtrack</dt>
+                    <dd id="summary-duration">Demo music</dd>
+                  </div>
+                  <div>
+                    <dt>Made for sharing</dt>
+                    <dd>1080p · MP4</dd>
+                  </div>
+                </dl>
+                <button type="submit" id="generate" class="button primary">
+                  Generate my video <span aria-hidden="true">↗</span>
+                </button>
+                <p class="summary-note">
+                  Leave this tab open while your video is made. The first run
+                  downloads the Python runtime. Rendering can take several
+                  minutes.
+                </p>
+              </aside>
+            </div>
+          </fieldset>
+        </form>
+        <section
+          id="progress-section"
+          class="progress-panel"
+          hidden
+          aria-label="Video generation progress"
+        >
+          <div class="progress-heading">
+            <div>
+              <p class="eyebrow">A JOURNEY IN THE MAKING</p>
+              <h3 id="progress-label" aria-live="polite">Getting ready…</h3>
+            </div>
+            <button type="button" id="cancel" class="text-button">
+              Cancel
+            </button>
+          </div>
+          <progress
+            id="progress"
+            max="100"
+            value="0"
+            aria-label="Video generation"
+          ></progress>
+          <div class="progress-meta">
+            <span id="progress-detail">Loading the Python runtime</span
+            ><span id="progress-percent">0%</span>
+          </div>
+        </section>
+        <p id="error" class="notice error" role="alert" hidden></p>
+        <div id="photo-issues" class="notice" hidden></div>
+        <section id="result" class="result-panel" hidden>
+          <p class="eyebrow">READY TO RELIVE IT?</p>
+          <h2>Your journey, brought to life.</h2>
+          <video
+            id="result-video"
+            controls
+            playsinline
+            aria-label="Your generated travel video"
+          ></video>
+          <div class="result-actions">
+            <a id="download" class="button primary" download="travel.mp4"
+              >Download MP4 ↓</a
+            ><a href="#create" class="text-button">Make another memory ↗</a
+            ><span id="result-details"></span>
+          </div>
+        </section>
+      </section>
+    </main>
+    <footer>
+      <span class="brand">↗ &nbsp; PHOTO TRAVEL VIDEO</span>
+      <p>
+        Photos stay local. Map tiles are requested from Esri.<br />Nothing to
+        sign up for. Something to remember.
+      </p>
+      <a href="assets/THIRD_PARTY_LICENSE.txt">Credits & licenses ↗</a>
+    </footer>
+  </body>
+</html>

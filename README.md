@@ -14,6 +14,12 @@ A 20-second trip through New York, told with 11 photos, subway and boat travel, 
 soundtrack. This video was rendered from the included [demo project](examples/demo).
 Click the preview above to open the MP4.
 
+## Make a video in your browser
+
+The [website](web/README.md) guides you through choosing photos, adding music,
+and creating a downloadable video. Photos stay on your device.
+See [website setup](web/README.md) for local previews and GitHub Pages deployment.
+
 ## Try it yourself
 
 You need **Python 3.10 or newer** and the **Cairo** graphics library.

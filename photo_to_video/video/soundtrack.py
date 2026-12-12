@@ -3,11 +3,11 @@ import math
 from pathlib import Path
 import subprocess
 
-import imageio_ffmpeg
-
 
 def audio_duration(path):
     """Decode the first audio stream to measure usable duration, including VBR files."""
+    import imageio_ffmpeg
+
     path = Path(path)
     if not path.is_file():
         raise ValueError(f"music file does not exist: {path}")

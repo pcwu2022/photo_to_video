@@ -16,7 +16,6 @@ if sys.platform == "darwin" and find_library("cairo") is None:
         )
         os.environ["DYLD_FALLBACK_LIBRARY_PATH"] = f"{fallback}:{cairo_directory}"
 
-import cairosvg
 from PIL import Image
 
 from .vehicle_config import BUILT_INS
@@ -34,7 +33,11 @@ def vehicle_icon(kind, path=None):
     else:
         source = Path(path)
         size = (72, 72)
+    if sys.platform == "emscripten" and path is None:
+        source = source.with_suffix(".png")
     if source.suffix.lower() == ".svg":
+        import cairosvg
+
         # Rasterize once at higher resolution; the frame loop reuses rotated sprites.
         source_image = io.BytesIO(cairosvg.svg2png(
             bytestring=source.read_bytes(), url=source.resolve().as_uri(), scale=4))

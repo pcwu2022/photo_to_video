@@ -11,7 +11,6 @@ import sys
 import tempfile
 import time
 
-import imageio_ffmpeg
 from PIL import Image
 from tqdm import tqdm
 
@@ -63,7 +62,7 @@ def choose_encoder(executable, requested, size):
     raise RuntimeError("no usable H.264 encoder found")
 
 
-def render(route, output, *, size, fps, duration, cache, offline, plain,
+def render_frames(route, output, *, size, fps, duration, cache, offline, plain,
            camera, camera_seconds, vehicle, icon_path, trail, encoder, provider,
            popup_seconds=4, show_photos=True, local_span_km=4, flight_km=150, max_tiles=1200,
            long_pause=0.4, short_pause=0.2, city_km=5, overview_seconds=3, overview_hold=5,
@@ -71,7 +70,8 @@ def render(route, output, *, size, fps, duration, cache, offline, plain,
            config=None, min_speed_mps=2000, max_screen_speed_px=0, max_zoom_rate=0, photo_size=0.15,
            music=None, music_timing="video", title="", subtitle="", photo_animation_seconds=0.4,
            show_timeline=True, display_timezone="America/New_York", music_seconds=None,
-           line_color="#e84553"):
+           line_color="#e84553", on_ready=None):
+    """Yield Pillow RGB frames, returning timing and route details when exhausted."""
     line_color = validate_line_color(line_color)
     if music_timing not in {"video", "music"}:
         raise ValueError("music_timing must be video or music")
@@ -180,93 +180,54 @@ def render(route, output, *, size, fps, duration, cache, offline, plain,
                                  draw_points=draw_points, draw_times=draw_times)
     rotations = {}  # lazily cache 360 small RGBA sprites
     title_card = TitleCard(size, title, subtitle) if title.strip() else None
-    executable = imageio_ffmpeg.get_ffmpeg_exe()
-    codec = choose_encoder(executable, encoder, size)
-    output = Path(output)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    # Publish only a completed encode. Preserve any previous output on failure.
-    with tempfile.TemporaryDirectory(prefix="photo-video-", dir=output.parent) as directory:
-        temporary = Path(directory) / "render.mp4"
-        command = [executable, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-                   "-s", f"{size[0]}x{size[1]}", "-r", str(fps), "-i", "pipe:0"]
-        if music is not None:
-            if music_timing == "video":
-                command += ["-stream_loop", "-1"]
-            command += ["-i", str(music), "-map", "0:v:0", "-map", "1:a:0",
-                        "-af", "apad", "-c:a", "aac", "-ar", "48000", "-b:a", "192k",
-                        "-t", str(frame_count / fps)]
+    # Yield one frame at a time so native and browser encoders share the renderer.
+    if on_ready is not None:
+        on_ready(frame_count)
+    started = time.perf_counter()
+    display_angle = None
+    heading_alpha = 1 - math.exp(-1 / (fps * 0.12))
+    for index, (position, point) in enumerate(zip(positions, points)):
+        source_seconds = source_times[index]
+        journey_seconds = source_seconds - intro_seconds
+        frame, (x, y) = map_canvas.frame(point, index, position.animation_time)
+        if show_photos and journey_seconds >= 0:
+            screen = lambda p: map_canvas.screen(p, index)
+            markers.draw(frame, journey_seconds, screen, cameras[index][0], (x, y),
+                         span_m=cameras[index][2])
+        # Project the true bearing locally to account for map convergence.
+        ahead_lon, ahead_lat, _ = GEOD.fwd(position.longitude, position.latitude, position.heading, 20)
+        local_lon = point[0] / 6378137 * 180 / math.pi
+        ahead_lon = local_lon + (ahead_lon - local_lon + 180) % 360 - 180
+        ax, ay = PROJECT.transform(ahead_lon, ahead_lat)
+        target_angle = math.degrees(math.atan2(ax - point[0], ay - point[1]))
+        if display_angle is None:
+            display_angle = target_angle
         else:
-            command += ["-an"]
-        command += ["-c:v", codec, *codec_options(codec), "-pix_fmt", "yuv420p",
-                   "-movflags", "+faststart", str(temporary)]
-        with tempfile.TemporaryFile() as log:
-            process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=log)
-            started = time.perf_counter()
-            display_angle = None
-            heading_alpha = 1 - math.exp(-1 / (fps * 0.12))
-            try:
-                with tqdm(total=frame_count, desc="Rendering", unit="frame",
-                          dynamic_ncols=True) as progress:
-                    for index, (position, point) in enumerate(zip(positions, points)):
-                        source_seconds = source_times[index]
-                        journey_seconds = source_seconds - intro_seconds
-                        frame, (x, y) = map_canvas.frame(point, index, position.animation_time)
-                        if show_photos and journey_seconds >= 0:
-                            screen = lambda p: map_canvas.screen(p, index)
-                            markers.draw(frame, journey_seconds, screen, cameras[index][0], (x, y),
-                                         span_m=cameras[index][2])
-                        # Project the true bearing locally to account for map convergence.
-                        ahead_lon, ahead_lat, _ = GEOD.fwd(position.longitude, position.latitude, position.heading, 20)
-                        local_lon = point[0] / 6378137 * 180 / math.pi
-                        ahead_lon = local_lon + (ahead_lon - local_lon + 180) % 360 - 180
-                        ax, ay = PROJECT.transform(ahead_lon, ahead_lat)
-                        target_angle = math.degrees(math.atan2(ax - point[0], ay - point[1]))
-                        if display_angle is None:
-                            display_angle = target_angle
-                        else:
-                            display_angle += ((target_angle - display_angle + 180) % 360 - 180) * heading_alpha
-                        angle = round(display_angle) % 360
-                        anchor = bisect_left(route.ends, position.animation_time)
-                        if anchor < len(route.ends) and abs(route.ends[anchor] - position.animation_time) < 1e-8:
-                            raw_index = route.photos[anchor].raw_index
-                        else:
-                            raw_index = route.segments[position.segment][1].raw_index
-                        kind = config.for_photo(raw_index)
-                        key = (kind, angle)
-                        if key not in rotations:
-                            rotations[key] = icons[kind].rotate(-angle, resample=Image.Resampling.BICUBIC, expand=True)
-                        sprite = rotations[key]
-                        show_journey = (journey_seconds >= 0 and
-                                        source_seconds < overview_start + overview_seconds)
-                        if show_journey:
-                            frame.paste(sprite, (round(x - sprite.width / 2), round(y - sprite.height / 2)), sprite)
-                        if timeline and show_journey:
-                            timeline.draw(frame, position.timestamp, kind)
-                        if title_card:
-                            if source_seconds <= intro_hold:
-                                title_card.draw(frame, source_seconds, intro_hold)
-                            elif source_seconds >= overview_start + overview_seconds:
-                                title_card.draw(frame, source_seconds - overview_start - overview_seconds, overview_hold)
-                        frame.paste(footer, (0, size[1] - footer.height), footer)
-                        process.stdin.write(frame.tobytes())
-                        progress.update(1)
-                process.stdin.close()
-                code = process.wait(timeout=120)
-                if code:
-                    log.seek(0)
-                    raise RuntimeError(log.read().decode(errors="replace"))
-            except BaseException as error:
-                if process.poll() is None:
-                    process.kill()
-                process.wait()
-                if process.stdin and not process.stdin.closed:
-                    process.stdin.close()
-                log.seek(0)
-                detail = log.read().decode(errors="replace")
-                if detail:
-                    raise RuntimeError(f"FFmpeg failed: {detail}") from error
-                raise
-        temporary.replace(output)
+            display_angle += ((target_angle - display_angle + 180) % 360 - 180) * heading_alpha
+        angle = round(display_angle) % 360
+        anchor = bisect_left(route.ends, position.animation_time)
+        if anchor < len(route.ends) and abs(route.ends[anchor] - position.animation_time) < 1e-8:
+            raw_index = route.photos[anchor].raw_index
+        else:
+            raw_index = route.segments[position.segment][1].raw_index
+        kind = config.for_photo(raw_index)
+        key = (kind, angle)
+        if key not in rotations:
+            rotations[key] = icons[kind].rotate(-angle, resample=Image.Resampling.BICUBIC, expand=True)
+        sprite = rotations[key]
+        show_journey = (journey_seconds >= 0 and
+                        source_seconds < overview_start + overview_seconds)
+        if show_journey:
+            frame.paste(sprite, (round(x - sprite.width / 2), round(y - sprite.height / 2)), sprite)
+        if timeline and show_journey:
+            timeline.draw(frame, position.timestamp, kind)
+        if title_card:
+            if source_seconds <= intro_hold:
+                title_card.draw(frame, source_seconds, intro_hold)
+            elif source_seconds >= overview_start + overview_seconds:
+                title_card.draw(frame, source_seconds - overview_start - overview_seconds, overview_hold)
+        frame.paste(footer, (0, size[1] - footer.height), footer)
+        yield frame
     elapsed = time.perf_counter() - started
     # Reports use the rendered clock, including the opening card and soundtrack fit.
     pauses = [{**pause, **{key: (value + (intro_seconds if key == "arrival_seconds" else 0)) * clock_scale
@@ -292,7 +253,7 @@ def render(route, output, *, size, fps, duration, cache, offline, plain,
             "title_hold_seconds": intro_hold * clock_scale, "show_timeline": show_timeline,
             "timeline_tick_spacing": timeline.mode if timeline else None, "line_color": line_color,
             "photo_animation_seconds": photo_animation_seconds * clock_scale,
-            "encoder": codec, "render_seconds": round(elapsed, 2),
+            "encoder": encoder, "render_seconds": round(elapsed, 2),
             "tiles": map_canvas.tile_count, "camera": camera, "map_provider": "schematic" if plain else provider,
             "subtract_sleep": route.subtract_sleep, "sleep_adjustments": route.sleep_adjustments,
             "sleep_distance_km": route.sleep_distance_km,
@@ -329,6 +290,67 @@ def render(route, output, *, size, fps, duration, cache, offline, plain,
             "photo_display": photo_display,
             "photo_events": [{"video_seconds": (playback.photo_arrival_time(t, photo) + intro_seconds) * clock_scale,
                               **asdict(photo)} for t, photo in route.events]}
+
+
+def render(route, output, *, encoder="auto", **options):
+    """Encode the shared Python frame stream with native FFmpeg."""
+    import imageio_ffmpeg
+
+    frame_total = []
+    frames = render_frames(route, output, encoder=encoder, on_ready=frame_total.append, **options)
+    # Prepare route, map, and first frame before starting the encoder.
+    first = next(frames)
+    size, fps = options["size"], options["fps"]
+    music = options.get("music")
+    executable = imageio_ffmpeg.get_ffmpeg_exe()
+    codec = choose_encoder(executable, encoder, size)
+    output = Path(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="photo-video-", dir=output.parent) as directory:
+        temporary = Path(directory) / "render.mp4"
+        command = [executable, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                   "-s", f"{size[0]}x{size[1]}", "-r", str(fps), "-i", "pipe:0"]
+        if music is not None:
+            # Video input ends exactly at the Python stream's final frame.
+            command += ["-stream_loop", "-1", "-i", str(music), "-map", "0:v:0", "-map", "1:a:0",
+                        "-af", "apad", "-c:a", "aac", "-ar", "48000", "-b:a", "192k", "-shortest"]
+        else:
+            command += ["-an"]
+        command += ["-c:v", codec, *codec_options(codec), "-pix_fmt", "yuv420p",
+                    "-movflags", "+faststart", str(temporary)]
+        with tempfile.TemporaryFile() as log:
+            process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=log)
+            try:
+                with tqdm(total=frame_total[0], desc="Rendering", unit="frame", dynamic_ncols=True) as progress:
+                    frame = first
+                    while True:
+                        process.stdin.write(frame.tobytes())
+                        progress.update(1)
+                        try:
+                            frame = next(frames)
+                        except StopIteration as done:
+                            report = done.value
+                            break
+                process.stdin.close()
+                if process.wait(timeout=120):
+                    log.seek(0)
+                    raise RuntimeError(log.read().decode(errors="replace"))
+            except BaseException as error:
+                if process.poll() is None:
+                    process.kill()
+                process.wait()
+                if process.stdin and not process.stdin.closed:
+                    process.stdin.close()
+                log.seek(0)
+                detail = log.read().decode(errors="replace")
+                if detail:
+                    raise RuntimeError(f"FFmpeg failed: {detail}") from error
+                raise
+            finally:
+                frames.close()
+        temporary.replace(output)
+    report["encoder"] = codec
+    return report
 
 
 def build_parser():
