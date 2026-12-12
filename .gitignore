@@ -65,3 +65,6 @@ htmlcov/
 *.gpx
 *.report.json
 *.photo-index.json
+
+# Keep the rendered public demo linked from README
+!/examples/demo/output/travel.mp4

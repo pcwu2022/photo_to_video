@@ -1,2 +1,0 @@
-# Compatibility entry point; use requirements.txt for new installations.
--r requirements.txt

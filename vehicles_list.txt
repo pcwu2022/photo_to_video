@@ -1,7 +1,0 @@
-boat
-bullet_train
-bus
-car
-plane
-subway
-train
