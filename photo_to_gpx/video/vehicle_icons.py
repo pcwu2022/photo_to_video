@@ -1,6 +1,20 @@
 """Load editable SVG vehicle assets as transparent sprites for video frames."""
 import io
+import os
 from pathlib import Path
+import sys
+from ctypes.util import find_library
+
+# macOS's system Python does not search Homebrew's Apple Silicon prefix.
+# ctypes consults this environment variable when CairoSVG loads Cairo.
+if sys.platform == "darwin" and find_library("cairo") is None:
+    cairo_directory = Path("/opt/homebrew/lib")
+    if (cairo_directory / "libcairo.2.dylib").is_file():
+        fallback = os.environ.get(
+            "DYLD_FALLBACK_LIBRARY_PATH",
+            f"{Path.home() / 'lib'}:/usr/local/lib:/usr/lib",
+        )
+        os.environ["DYLD_FALLBACK_LIBRARY_PATH"] = f"{fallback}:{cairo_directory}"
 
 import cairosvg
 from PIL import Image

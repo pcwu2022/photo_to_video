@@ -1,4 +1,6 @@
 """Photo records and a compressed, WGS84 geodesic animation timeline."""
+from __future__ import annotations
+
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
