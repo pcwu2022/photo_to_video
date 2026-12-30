@@ -170,21 +170,27 @@
                     id="drop-zone"
                     tabindex="0"
                     role="button"
-                    aria-label="Choose travel photos"
+                    aria-label="Browse device files for travel photos"
                     aria-describedby="photo-error"
                     ><input
                       id="photos"
                       tabindex="-1"
                       type="file"
-                      accept="image/*,.jpg,.jpeg,.png,.tif,.tiff"
                       multiple
                     /><span class="upload-icon" aria-hidden="true">＋</span
                     ><strong>Drop your photos here</strong
-                    ><span>or click to choose · JPEG, PNG, TIFF</span
+                    ><span>or browse device files · JPEG, PNG, TIFF</span
                     ><small
                       >2–60 photos · up to 200 MB total · JPEG works best</small
                     ></label
                   >
+                  <input
+                    id="photo-library"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    hidden
+                  />
                   <p
                     id="photo-error"
                     class="notice error"
@@ -194,7 +200,17 @@
                   ></p>
                   <div class="photo-toolbar">
                     <span id="photo-count">No photos selected</span
-                    ><button type="button" id="use-demo" class="text-button">
+                    ><button
+                      type="button"
+                      id="choose-library"
+                      class="text-button"
+                    >
+                      Choose from photo library
+                    </button><button
+                      type="button"
+                      id="use-demo"
+                      class="text-button"
+                    >
                       Try the 11 demo photos ↗
                     </button>
                   </div>

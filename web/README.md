@@ -49,7 +49,8 @@ continues using them, while the static build bundles PNG versions of the same
 vehicle artwork for browser use.
 
 Dependencies are pinned in `worker.js`: Pyodide 0.29.3 and Mediabunny 1.66.7.
-Their files are downloaded from jsDelivr. Python packages (Pillow, pyproj, tqdm,
+The browser photo metadata checker, exifr 7.1.3, is pinned in `app.js`. These
+libraries are downloaded from jsDelivr. Python packages (Pillow, pyproj, tqdm,
 and tzdata) come from that Pyodide release. The static build includes the current
 Python sources, demo configuration, vehicle icons, bundled fonts and licenses.
 After changing Python code or demo assets, run the build again for local previews.
@@ -70,9 +71,13 @@ rather than the demo's numbered vehicle ranges.
 - Photo size: **8–30%**, default **15%**. This keeps the photo markers useful without
   covering most of the map.
 - Photos: **2–60**, at most **200 MB** combined; original JPEG, PNG, or TIFF files.
-  The Python renderer reports unusable photos. At least two accepted photos with
-  distinct capture times are required. Oversized selections show a focused error
-  beside the picker with the selected count or size and keep the previous selection.
+  Choose device files from the picker or explicitly open the photo library. Photos
+  without valid GPS coordinates are filtered immediately after selection; if none
+  have valid coordinates, a focused error appears and the previous selection is
+  kept. The Python renderer checks capture times and reports other unusable photos.
+  At least two accepted photos with distinct capture times are required. Oversized
+  selections show a focused error beside the picker with the selected count or size
+  and keep the previous selection.
 - Music: **1–180 seconds**, at most **30 MB**, mono or stereo. The browser must be
   able to decode it. The demo soundtrack is used by default.
 - Title: at most **80 characters**; subtitle: at most **100**. Blank fields use
@@ -85,13 +90,14 @@ it is recalculated using accepted photos after metadata checks. It describes
 average pacing, including travel and title cards, rather than a fixed display
 interval. Photo markers remain on the map and their visible time varies.
 
-Photos, decoded music, and generated video stay in browser memory. Closing the
-tab loses them unless the video was downloaded. Map tile requests go to Esri and
-reveal the requested map areas to that provider. Python and library downloads
-contact the CDN. First use can involve large downloads and rendering can take
-several minutes; desktop browsers are recommended. Cancellation terminates the
-worker immediately and keeps the form inputs. Codec support is checked before
-the Python runtime is loaded, with a useful error on unsupported browsers.
+Photos, decoded music, and generated video stay in browser memory. Photo location
+metadata is read locally in the browser. Closing the tab loses them unless the video
+was downloaded. Map tile requests go to Esri and reveal the requested map areas to
+that provider. Python and library downloads contact the CDN. First use can involve
+large downloads and rendering can take several minutes; desktop browsers are
+recommended. Cancellation terminates the worker immediately and keeps the form
+inputs. Codec support is checked before the Python runtime is loaded, with a useful
+error on unsupported browsers.
 
 ## Checks
 

@@ -1,3 +1,5 @@
+const exifrModule =
+  "https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.esm.mjs";
 const $ = (id) => document.getElementById(id);
 let photos = [],
   audioBuffer = null,
@@ -7,7 +9,8 @@ let photos = [],
   musicURL;
 let thumbs = [],
   busy = false,
-  audioRevision = 0;
+  audioRevision = 0,
+  photoSelectionRevision = 0;
 const defaults = {
   vehicle: "subway",
   photo_size: 0.15,
@@ -44,7 +47,7 @@ function updateEstimate(accepted) {
     $("pacing-value").textContent =
       `About ${(duration / count).toFixed(1)} seconds per photo`;
     $("pacing-detail").textContent =
-      `${duration.toFixed(1)}-second soundtrack ÷ ${count} ${accepted === undefined ? "selected" : "accepted"} photos. ${accepted === undefined ? "Photo metadata is checked when you generate." : ""}`;
+      `${duration.toFixed(1)}-second soundtrack ÷ ${count} ${accepted === undefined ? "selected" : "accepted"} photos. ${accepted === undefined ? "Capture-time metadata is checked when you generate." : ""}`;
   } else {
     $("pacing-value").textContent = photos.length
       ? "Choose playable music to estimate pacing"
@@ -87,14 +90,52 @@ function showPhotoError(message) {
   const error = $("photo-error");
   error.textContent = message + " Your previous selection is unchanged.";
   error.hidden = false;
+  error.className = "notice error";
   $("drop-zone").setAttribute("aria-invalid", "true");
   $("photos").value = "";
+  $("photo-library").value = "";
   error.focus({ preventScroll: true });
   error.scrollIntoView({ behavior: "instant", block: "center" });
 }
-function selectPhotos(files) {
+function showPhotoWarning(message) {
+  const error = $("photo-error");
+  error.textContent = message;
+  error.hidden = false;
+  error.className = "notice";
+  $("drop-zone").removeAttribute("aria-invalid");
+  error.scrollIntoView({ behavior: "instant", block: "center" });
+}
+async function filterPhotosByLocation(files) {
+  const exifr = (await import(exifrModule)).default;
+  const checked = await Promise.all(
+    files.map(async (file) => {
+      try {
+        const location = await exifr.gps(file);
+        const { latitude, longitude } = location || {};
+        return {
+          file,
+          valid:
+            Number.isFinite(latitude) &&
+            Number.isFinite(longitude) &&
+            Math.abs(latitude) <= 85.05112878 &&
+            Math.abs(longitude) <= 180,
+          unreadable: false,
+        };
+      } catch {
+        return { file, valid: false, unreadable: true };
+      }
+    }),
+  );
+  return {
+    valid: checked.filter((item) => item.valid).map((item) => item.file),
+    unreadable: checked.filter((item) => item.unreadable).length,
+  };
+}
+async function selectPhotos(files) {
   if (busy) return;
+  const revision = ++photoSelectionRevision;
   const list = Array.from(files);
+  if (!list.length) return;
   if (list.length > 60)
     return showPhotoError(
       `You selected ${list.length} photos. The limit is 60; please choose fewer photos.`,
@@ -107,11 +148,38 @@ function selectPhotos(files) {
     );
   if (list.some((file) => !/\.(jpe?g|png|tiff?)$/i.test(file.name)))
     return showPhotoError("Please choose JPEG, PNG, or TIFF photos.");
+  let locationCheck;
+  try {
+    locationCheck = await filterPhotosByLocation(list);
+  } catch {
+    if (revision !== photoSelectionRevision) return;
+    return showPhotoError(
+      "Could not load the location checker. Check your connection and try again.",
+    );
+  }
+  if (revision !== photoSelectionRevision) return;
+  $("photos").value = "";
+  $("photo-library").value = "";
+  if (!locationCheck.valid.length)
+    return showPhotoError(
+      "No selected photo has readable, valid GPS location tags. Choose original photos with embedded location data.",
+    );
   $("photo-error").hidden = true;
+  $("photo-error").className = "notice error";
   $("drop-zone").removeAttribute("aria-invalid");
-  photos = list;
+  photos = locationCheck.valid;
   $("error").hidden = true;
   drawPhotos();
+  const skipped = list.length - photos.length;
+  if (skipped) {
+    const unreadable =
+      locationCheck.unreadable > 0
+        ? ` ${locationCheck.unreadable} could not be read.`
+        : "";
+    showPhotoWarning(
+      `Skipped ${skipped} photo${skipped === 1 ? "" : "s"} without valid GPS coordinates.${unreadable}`,
+    );
+  }
 }
 async function decodeMusic(file) {
   const revision = ++audioRevision;
@@ -181,6 +249,10 @@ $("reset-settings").onclick = () => {
 };
 $("project-form").addEventListener("input", updateSummary);
 $("photos").onchange = (event) => selectPhotos(event.target.files);
+$("photo-library").onchange = (event) => selectPhotos(event.target.files);
+$("choose-library").onclick = () => {
+  if (!busy) $("photo-library").click();
+};
 $("drop-zone").onkeydown = (event) => {
   if (["Enter", " "].includes(event.key)) {
     event.preventDefault();
